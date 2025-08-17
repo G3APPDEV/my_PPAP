@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Parent Portal Academic Progress</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana; 
+  background:#f0f4f8; 
+  margin:0; display:flex; 
+  justify-content:center; 
+  align-items:flex-start; 
+  min-height:100vh; 
+  padding:10px; 
+}
+.container { 
+  background:#fff; 
+  padding:25px; 
+  border-radius:15px; 
+  box-shadow:0 8px 20px rgba(0,0,0,0.2); 
+  width:100%; 
+  max-width:600px; 
+  margin-top:30px; 
+  transition:0.3s; 
+}
+h2,h3 { 
+  text-align:center; 
+  color:#1f2937; 
+}
+input, select, button {
+  width:100%; 
+  padding:10px; 
+  margin:8px 0; 
+  border-radius:8px; 
+  border:1px solid #ccc; 
+  font-size:16px; 
+}
+button { 
+  cursor:pointer; 
+  border:none; 
+  background:#2563eb; 
+  color:#fff; 
+  font-weight:bold; 
+  transition:0.3s; 
+}
+button:hover { 
+  background:#1d4ed8; 
+}
+.btn-danger { 
+  background:#ef4444; 
+} 
+.btn-danger:hover 
+{ 
+  background:#b91c1c; 
+}
+.edit-btn { 
+  background:#fbbf24; 
+  padding:5px 10px; 
+  border-radius:5px; 
+  color:#fff; 
+  cursor:pointer; 
+  font-size:14px; 
+  margin:2px; 
+}
+.edit-btn:hover { 
+  background:#f59e0b; 
+}
+table { 
+  width:100%; 
+  border-collapse:collapse; 
+  margin-top:15px; 
+  font-size:14px; 
+  overflow-x:auto; 
+  display:block;
+ }
+th, td { 
+  border:1px solid #ccc; 
+  padding:8px; 
+  text-align:center; 
+  min-width:60px; 
+}
+th { 
+  background:#2563eb; 
+  color:#fff; 
+}
+.hidden { 
+  display:none; }
+#logo { 
+  display:block; 
+  margin:0 auto 15px; 
+  max-width:120px; 
+}
+#message { 
+  text-align:center; 
+  margin-top:10px; 
+  font-weight:bold; 
+}
+.link { 
+  color:#2563eb; 
+  cursor:pointer; 
+  text-decoration:underline; 
+}
+@media(max-width:600px){
+    th,td { 
+      font-size:12px; padding:6px; 
+    }
+    input,select,button { 
+      font-size:14px; padding:8px; 
+    }
+}
+tbody tr:hover { background:#f1f5f9; }
+</style>
+</head>
+<body>
+
+<!-- Auth Container -->
+<div class="container" id="auth-container">
+  <img id="logo" src="image/ppap_at_the_center_and_parent_portal (3).jpeg" alt="LOGO">
+  <h2>Login</h2>
+
+  <div id="role-selection" style="text-align:center; margin-bottom:10px;">
+    <button onclick="showLogin('teacher')">Teacher Login</button>
+    <button onclick="showLogin('parent')">Parent Login</button>
+  </div>
+
+  <div id="login-form" class="hidden">
+    <input type="text" id="login-username" placeholder="Username">
+    <input type="password" id="login-password" placeholder="Password">
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div id="register-form" class="hidden">
+    <input type="text" id="reg-username" placeholder="Username">
+    <input type="password" id="reg-password" placeholder="Password">
+    <select id="reg-role">
+      <option value="teacher">Teacher</option>
+      <option value="parent">Parent</option>
+    </select>
+    <button onclick="register()">Register</button>
+  </div>
+
+  <p style="text-align:center;" class="link" onclick="toggleRegister()">Don't have an account? Register</p>
+  <p id="message"></p>
+</div>
+
+<!-- Teacher Dashboard -->
+<div class="container hidden" id="teacher-dashboard">
+  <h2>Teacher Dashboard</h2>
+  <p>Welcome, <span id="teacher-name"></span></p>
+
+  <h3>Add / Update Student</h3>
+  <input id="student-no" placeholder="Student No.">
+  <input id="student-name" placeholder="Student Name">
+  <select id="parent-username">
+    <option value="">Select Parent</option>
+  </select>
+  <input type="date" id="attendance-date">
+  <select id="attendance-status">
+    <option value="Present">Present</option>
+    <option value="Absent">Absent</option>
+    <option value="Late">Late</option>
+  </select>
+  <input type="number" id="score" placeholder="Score">
+  <input type="number" id="items" placeholder="Total Items">
+  <button onclick="addOrUpdateStudent()">Save</button>
+
+  <h3>Student Records</h3>
+  <input type="text" id="search-student" placeholder="Search by Name or Parent..." onkeyup="searchStudent()">
+  <table>
+    <thead>
+      <tr><th>No.</th><th>Name</th><th>Parent</th><th>Date</th><th>Attendance</th><th>Score</th><th>Grade</th><th>Actions</th></tr>
+    </thead>
+    <tbody id="student-table"></tbody>
+  </table>
+
+  <button class="btn-danger" onclick="logout()">Logout</button>
+</div>
+
+<!-- Parent Password Confirm -->
+<div class="container hidden" id="confirm-password">
+  <h2>Confirm Password</h2>
+  <input type="password" id="parent-confirm-pass" placeholder="Enter password again">
+  <button onclick="confirmParent()">Confirm</button>
+</div>
+
+<!-- Parent Dashboard -->
+<div class="container hidden" id="parent-dashboard">
+  <h2>Parent Dashboard</h2>
+  <p>Welcome, <span id="parent-name"></span></p>
+
+  <h3>Your Child's Records</h3>
+  <input type="text" id="search-parent" placeholder="Search by Name..." onkeyup="searchParentStudent()">
+  <table>
+    <thead><tr><th>No.</th><th>Name</th><th>Date</th><th>Attendance</th><th>Score</th><th>Grade</th></tr></thead>
+    <tbody id="parent-student-table"></tbody>
+  </table>
+
+  <button class="btn-danger" onclick="logout()">Logout</button>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("users")) || {};
+let currentUser = null;
+let currentRole = null;
+let editIndex = null;
+
+function toggleRegister(){
+  document.getElementById("login-form").classList.add("hidden");
+  document.getElementById("register-form").classList.toggle("hidden");
+  document.getElementById("message").innerText="";
+}
+
+function showLogin(role){
+  currentRole = role;
+  document.getElementById("login-form").classList.remove("hidden");
+  document.getElementById("register-form").classList.add("hidden");
+  document.getElementById("message").innerText="";
+}
+
+function register(){
+  const username=document.getElementById("reg-username").value;
+  const password=document.getElementById("reg-password").value;
+  const role=document.getElementById("reg-role").value;
+  if(users[username]) { showMessage("User exists!", "red"); return; }
+  users[username]={password,role,students:[]};
+  localStorage.setItem("users",JSON.stringify(users));
+  showMessage("Registered successfully!","green");
+  document.getElementById("reg-username").value="";
+  document.getElementById("reg-password").value="";
+  updateParentSelect();
+}
+
+function login(){
+  const username=document.getElementById("login-username").value;
+  const password=document.getElementById("login-password").value;
+  if(users[username] && users[username].password===password && users[username].role===currentRole){
+    currentUser=username;
+    document.getElementById("auth-container").style.display="none";
+    document.getElementById("login-username").value="";
+    document.getElementById("login-password").value="";
+    if(currentRole==="teacher"){
+      document.getElementById("teacher-dashboard").classList.remove("hidden");
+      document.getElementById("teacher-name").innerText=username;
+      loadStudents();
+      updateParentSelect();
+    } else {
+      document.getElementById("confirm-password").classList.remove("hidden");
+    }
+  } else { showMessage("Invalid login!","red"); }
+}
+
+function confirmParent(){
+  const pass=document.getElementById("parent-confirm-pass").value;
+  if(users[currentUser].password===pass){
+    document.getElementById("confirm-password").classList.add("hidden");
+    document.getElementById("parent-dashboard").classList.remove("hidden");
+    document.getElementById("parent-name").innerText=currentUser;
+    loadParentStudents();
+    document.getElementById("parent-confirm-pass").value="";
+  } else { alert("Password confirmation failed!"); }
+}
+
+function addOrUpdateStudent(){
+  const no=document.getElementById("student-no").value;
+  const name=document.getElementById("student-name").value;
+  const parentUsername=document.getElementById("parent-username").value;
+  const date=document.getElementById("attendance-date").value;
+  const attendance=document.getElementById("attendance-status").value;
+  const score=parseFloat(document.getElementById("score").value);
+  const items=parseFloat(document.getElementById("items").value);
+  const grade=items>0?(score/items).toFixed(2):0;
+
+  if(no && name && parentUsername && date){
+    if(!users[parentUsername] || users[parentUsername].role!=="parent"){ alert("Parent account does not exist!"); return; }
+
+    const student={no,name,parent:parentUsername,date,attendance,score,items,grade};
+
+    if(editIndex!==null){
+      const oldParent = users[currentUser].students[editIndex].parent;
+      users[currentUser].students[editIndex]=student;
+      const parentIndex = users[oldParent].students.findIndex(s=>s.no===no);
+      if(parentIndex>=0) users[oldParent].students[parentIndex]=student;
+      editIndex=null;
+    } else {
+      users[currentUser].students.push(student);
+      users[parentUsername].students.push(student);
+    }
+
+    localStorage.setItem("users",JSON.stringify(users));
+    loadStudents();
+    document.querySelectorAll("#teacher-dashboard input, #teacher-dashboard select").forEach(i=>i.value="");
+  } else { alert("Please fill in all fields."); }
+}
+
+function editStudent(index){
+  const s = users[currentUser].students[index];
+  document.getElementById("student-no").value = s.no;
+  document.getElementById("student-name").value = s.name;
+  document.getElementById("parent-username").value = s.parent;
+  document.getElementById("attendance-date").value = s.date;
+  document.getElementById("attendance-status").value = s.attendance;
+  document.getElementById("score").value = s.score;
+  document.getElementById("items").value = s.items;
+  editIndex = index;
+}
+
+function deleteStudent(index){
+  const student = users[currentUser].students[index];
+  if(!confirm(`Delete record of ${student.name}?`)) return;
+  users[currentUser].students.splice(index,1);
+  const parentIndex = users[student.parent].students.findIndex(s=>s.no===student.no);
+  if(parentIndex>=0) users[student.parent].students.splice(parentIndex,1);
+  localStorage.setItem("users",JSON.stringify(users));
+  loadStudents();
+  searchStudent(); // maintain search filter
+}
+
+function loadStudents(){
+  const table=document.getElementById("student-table");
+  table.innerHTML="";
+  users[currentUser].students.forEach((s,i)=>{
+    table.innerHTML+=`<tr>
+      <td>${s.no}</td><td>${s.name}</td><td>${s.parent}</td><td>${s.date}</td><td>${s.attendance}</td>
+      <td>${s.score}/${s.items}</td><td>${s.grade}</td>
+      <td>
+        <span class="edit-btn" onclick="editStudent(${i})">Edit</span>
+        <span class="edit-btn" style="background:#ef4444;" onclick="deleteStudent(${i})">Delete</span>
+      </td>
+    </tr>`;
+  });
+}
+
+function loadParentStudents(){
+  const table=document.getElementById("parent-student-table");
+  table.innerHTML="";
+  users[currentUser].students.forEach(s=>{
+    table.innerHTML+=`<tr>
+      <td>${s.no}</td><td>${s.name}</td><td>${s.date}</td><td>${s.attendance}</td>
+      <td>${s.score}/${s.items}</td><td>${s.grade}</td>
+    </tr>`;
+  });
+}
+
+function updateParentSelect(){
+  const select=document.getElementById("parent-username");
+  select.innerHTML=`<option value="">Select Parent</option>`;
+  Object.keys(users).forEach(u=>{
+    if(users[u].role==="parent") select.innerHTML+=`<option value="${u}">${u}</option>`;
+  });
+}
+
+function logout(){
+  currentUser=null; currentRole=null; editIndex=null;
+  document.getElementById("auth-container").style.display="block";
+  document.getElementById("teacher-dashboard").classList.add("hidden");
+  document.getElementById("parent-dashboard").classList.add("hidden");
+  document.getElementById("confirm-password").classList.add("hidden");
+}
+
+function showMessage(msg,color){
+  const message=document.getElementById("message");
+  message.innerText=msg;
+  message.style.color=color;
+}
+
+// Search for teacher dashboard
+function searchStudent(){
+  const filter = document.getElementById("search-student").value.toLowerCase();
+  const rows = document.querySelectorAll("#student-table tr");
+  rows.forEach(row=>{
+    row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
+  });
+}
+
+// Search for parent dashboard
+function searchParentStudent(){
+  const filter = document.getElementById("search-parent").value.toLowerCase();
+  const rows = document.querySelectorAll("#parent-student-table tr");
+  rows.forEach(row=>{
+    row.style.display = row.innerText.toLowerCase().includes(filter) ? "" : "none";
+  });
+}
+</script>
+</body>
+</html>
